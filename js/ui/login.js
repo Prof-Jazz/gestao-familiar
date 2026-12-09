@@ -5,7 +5,7 @@ import { entrar, recuperarSenha, definirSenha, sair, store, useStore } from '../
 export const NOME_OFICIAL = 'GESTÃO FAMILIAR DE FINANÇAS E PROJETOS';
 export const SUBTITULO = 'As finanças e os planos do nosso lar, em um só lugar';
 
-export const Selo = () => html`<span class="marca-selo" aria-hidden="true"><${Icone} n="house-plus" /></span>`;
+export const Selo = () => html`<span class="marca-selo" aria-hidden="true"><img src="img/icone/icone-192.png" alt="" /></span>`;
 /** Nome completo em composição de 3 linhas (telas grandes). */
 export const MarcaOficial = () => html`<div class="marca-oficial"><${Selo} />
   <h1 aria-label=${NOME_OFICIAL}>GESTÃO FAMILIAR<br /><span class="l2">DE FINANÇAS</span><br />E PROJETOS</h1><p>${SUBTITULO}</p></div>`;
