@@ -1,4 +1,5 @@
-import { useMemo } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
+import { DetalheKpi } from './painel-detalhe.js';
 import { html, Icone, CatIcone, Tom, Base, SeletorMes, Vazio, Barra, Grafico } from './comp.js';
 import { useStore, abrirForm, abrirPagarFatura } from '../data/store.js';
 import { ItemLanc } from './item.js';
@@ -17,6 +18,7 @@ export function Painel() {
   const H = hoje();
   const k = useMemo(() => calcular(D, mes, H), [D, mes]);
   const vazioTotal = D.lancamentos.length === 0;
+  const [det, setDet] = useState(null);
 
   return html`
   <div class="topo"><div><h2>${saudacao()}, ${perfil?.nome}!</h2><div class="sub">Resumo de ${nomeMes(mes)}</div></div><span class="esp"></span><${SeletorMes} /></div>
@@ -26,17 +28,18 @@ export function Painel() {
     ${!D.contas.length ? html`<a class="btn" href="#/contas"><${Icone} n="wallet" /> Cadastrar contas</a>` : html`<button class="btn" onClick=${() => abrirForm({ tipo: 'despesa' })}><${Icone} n="plus" /> Novo lançamento</button>`}</${Vazio}></div>`}
 
   <div class="grade g-kpi">
-    <div class="card kpi destaque">
+    <div class="card kpi destaque clicavel" role="button" tabIndex="0" title="Ver de onde vem este número" onClick=${() => setDet('saldo')} onKeyDown=${(e) => e.key === 'Enter' && setDet('saldo')}>
       <div class="rot"><${Icone} n="wallet" /> Saldo disponível hoje</div>
       <div class="val"><${Tom} v=${k.saldoHoje} sinal=${false} /></div>
       <${Spark} vals=${k.sparkSaldo} cor="#FFFFFF" alto=${42} />
       <div class="det">Soma das contas · evolução dos últimos 30 dias</div>
+      <span class="kpi-mais"><${Icone} n="chevron-right" /></span>
     </div>
-    <${Kpi} rot="Receitas recebidas" ic="arrow-down-left" cor="#12855A" v=${brl(k.caixa.receitas)} spark=${k.sparkRec} det="Acumulado no mês, dia a dia" />
-    <${Kpi} rot="Despesas pagas" ic="arrow-up-right" cor="#D1343E" v=${brl(k.caixa.despesas)} spark=${k.sparkDesp} det="Acumulado no mês, dia a dia" />
-    <${Kpi} rot="Resultado do mês" ic="scale" cor="#5B4FE9" v=${html`<${Tom} v=${k.caixa.resultado} />`} spark=${k.sparkRes} det="Receitas − despesas pagas" />
+    <${Kpi} rot="Receitas recebidas" ic="arrow-down-left" cor="#12855A" v=${brl(k.caixa.receitas)} spark=${k.sparkRec} det="Acumulado no mês, dia a dia" abrir=${() => setDet('receitas')} />
+    <${Kpi} rot="Despesas pagas" ic="arrow-up-right" cor="#D1343E" v=${brl(k.caixa.despesas)} spark=${k.sparkDesp} det="Acumulado no mês, dia a dia" abrir=${() => setDet('despesas')} />
+    <${Kpi} rot="Resultado do mês" ic="scale" cor="#5B4FE9" v=${html`<${Tom} v=${k.caixa.resultado} />`} spark=${k.sparkRes} det="Receitas − despesas pagas" abrir=${() => setDet('resultado')} />
     <${Kpi} rot="Saldo projetado no fim do mês" ic="trending-up" cor="#0891B2" v=${html`<${Tom} v=${k.proj.valor} sinal=${false} />`}
-      det=${k.proj.realizado ? 'Mês encerrado: saldo realizado' : 'Já descontando contas e faturas que ainda vencem'} />
+      det=${k.proj.realizado ? 'Mês encerrado: saldo realizado' : 'Já descontando contas e faturas que ainda vencem'} abrir=${() => setDet('projecao')} />
     <${Kpi} rot="Contas a pagar no mês" ic="clock" cor="#B7791F" v=${brl(k.aPagar)} det=${`${k.qAPagar} compromisso(s), incluindo faturas`} href="#/calendario" />
     <${Kpi} rot="Valores vencidos" ic="triangle-alert" cor=${k.vencidos ? '#D1343E' : '#6B7280'} v=${html`<span style=${k.vencidos ? 'color:var(--neg)' : ''}>${brl(k.vencidos)}</span>`}
       det=${k.vencidos ? html`<b style="color:var(--neg)">⚠ ${k.qVencidos} em atraso</b>` : '✓ Nada em atraso'} href="#/calendario" />
@@ -47,6 +50,7 @@ export function Painel() {
       extra=${k.orc.pct != null && html`<div style="margin-top:8px"><${Barra} pct=${k.orc.pct} nivel=${k.orc.nivel} /></div>`} href="#/orcamento" />
     <${Kpi} rot="Projetos familiares" ic="folder-kanban" cor="#0EA5E9" v=${k.projetos.length ? pct(k.progProj) : '—'} det=${k.projetos.length ? `${k.projetos.length} em andamento · cobertura financeira média` : 'Nenhum projeto em andamento'} href="#/projetos" />
   </div>
+  ${det && html`<${DetalheKpi} qual=${det} D=${D} mes=${mes} H=${H} k=${k} onClose=${() => setDet(null)} trocar=${setDet} />`}
 
   ${(k.sparkRec.length > 1) && html`<div class="card" style="margin-top:16px"><h3><${Icone} n="chart-line" /> Receitas e despesas acumuladas no mês</h3>
     <${Grafico} chave=${'fluxo' + mes + D.lancamentos.length + k.caixa.receitas + k.caixa.despesas} altura=${260} rotulo="Receitas e despesas acumuladas no mês" cfg=${cfgFluxo(k)} /></div>`}
@@ -121,9 +125,10 @@ export function Spark({ vals, cor = '#5B4FE9', alto = 36 }) {
     <circle cx=${pts.at(-1)[0]} cy=${pts.at(-1)[1]} r="2.6" fill=${cor} /></svg>`;
 }
 
-function Kpi({ rot, ic, cor, v, det, extra, href, spark }) {
+function Kpi({ rot, ic, cor, v, det, extra, href, spark, abrir }) {
   const corpo = html`<div class="rot"><span class="ic" style=${`color:${cor};background:${cor}18;width:30px;height:30px;padding:7px;border-radius:10px;display:inline-grid`}><${Icone} n=${ic} /></span>${rot}</div>
     <div class="val num">${v}</div>${spark && html`<${Spark} vals=${spark} cor=${cor} />`}<div class="det">${det}</div>${extra}`;
+  if (abrir) return html`<div class="card kpi clicavel" role="button" tabIndex="0" title="Ver de onde vem este número" onClick=${abrir} onKeyDown=${(e) => e.key === 'Enter' && abrir()}>${corpo}<span class="kpi-mais"><${Icone} n="chevron-right" /></span></div>`;
   return href ? html`<a class="card kpi" href=${href} style="text-decoration:none;color:inherit">${corpo}</a>` : html`<div class="card kpi">${corpo}</div>`;
 }
 
