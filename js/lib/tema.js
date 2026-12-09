@@ -2,7 +2,7 @@
 const CHAVE = 'gf-tema';
 export function temaAtual() {
   try { const t = localStorage.getItem(CHAVE); if (t === 'claro' || t === 'escuro') return t; } catch {}
-  return 'claro';
+  return 'escuro'; // padrão da plataforma: modo noturno
 }
 export function aplicarTema(t) {
   document.documentElement.dataset.tema = t;
