@@ -134,8 +134,10 @@ export function Autoria({ l, curto }) {
   return html`<span class="autoria">Lançado por ${quem}${!curto && l.criado_em ? ' em ' + dataHoraBR(l.criado_em) : ''}${l.alterado_por ? html` · Alterado por ${nomeUsuario(l.alterado_por)} em ${dataHoraBR(l.alterado_em)}` : ''}</span>`;
 }
 
-export function Avatar({ nome, cor = '#5B4FE9' }) {
-  return html`<span class="avatar" style=${`background:${cor}`} aria-hidden="true">${(nome || '?').slice(0, 1).toUpperCase()}</span>`;
+export function Avatar({ nome, cor = '#5B4FE9', foto, grande }) {
+  const cls = 'avatar' + (grande ? ' grande' : '');
+  if (foto) return html`<span class=${cls + ' com-foto'} aria-hidden="true"><img src=${foto} alt="" /></span>`;
+  return html`<span class=${cls} style=${`background:${cor}`} aria-hidden="true">${(nome || '?').slice(0, 1).toUpperCase()}</span>`;
 }
 
 export function Barra({ pct, nivel = '', marco }) {
@@ -222,3 +224,4 @@ export function opcoesCategorias(D, tipo = 'despesa', { arquivadas } = {}) {
   return D.categorias.filter((c) => c.tipo === tipo && !c.parent_id && (arquivadas || !c.arquivada)).map((c) => ({ v: c.id, r: c.nome }));
 }
 export const corPessoa = (D, perfilId) => D.pessoas.find((p) => p.perfil_id === perfilId)?.cor || '#5B4FE9';
+export const fotoPessoa = (D, perfilId) => D.pessoas.find((p) => p.perfil_id === perfilId)?.foto || null;

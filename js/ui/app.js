@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
-import { html, Icone, Avatar, Dialogos, Toasts, Modal, corPessoa } from './comp.js';
+import { html, Icone, Avatar, Dialogos, Toasts, Modal, corPessoa, fotoPessoa } from './comp.js';
+import { FotoPerfil } from './foto-perfil.js';
 import { useStore, abrirForm, sair, fecharPagarFatura, alternarTema } from '../data/store.js';
 import { Login, RedefinirSenha, Negado, ErroCarga, SemConfig, MarcaCompacta } from './login.js';
 import { FormLancamento } from './form-lancamento.js';
@@ -31,6 +32,7 @@ export function App() {
   const s = useStore();
   const [rota, setRota] = useState(lerRota());
   const [mais, setMais] = useState(false);
+  const [foto, setFoto] = useState(false);
   useEffect(() => { const f = () => { setRota(lerRota()); setMais(false); fecharPagarFatura(); window.scrollTo(0, 0); }; window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
   const demo = s.backend?.modo === 'demo';
   const faixa = demo && html`<div class="faixa-demo" role="note">AMBIENTE DE DEMONSTRAÇÃO — dados fictícios, separados do ambiente real</div>`;
@@ -45,6 +47,8 @@ export function App() {
   const R = ROTAS.find((r) => r.id === rota.id);
   const nome = s.perfil?.nome || '';
   const cor = corPessoa(s.D, s.perfil?.id);
+  const fotoUrl = fotoPessoa(s.D, s.perfil?.id);
+  const BotaoAvatar = () => html`<button class="avatar-btn" onClick=${() => setFoto(true)} title="Minha foto" aria-label="Alterar minha foto"><${Avatar} nome=${nome} cor=${cor} foto=${fotoUrl} /><span class="avatar-cam"><${Icone} n="camera" /></span></button>`;
   const sinc = !s.online ? ['off', 'Sem internet'] : s.sinc === 'ok' ? ['ok', 'Sincronizado'] : s.sinc === 'off' ? ['off', 'Reconectando…'] : ['', 'Conectando…'];
 
   return html`${faixa}<div class="app">
@@ -52,13 +56,13 @@ export function App() {
       <${MarcaCompacta} />
       <button class="btn btn-novo-lat" onClick=${() => abrirForm({ tipo: 'despesa' })}><${Icone} n="plus" /> Novo lançamento</button>
       <nav class="nav">${ROTAS.map((r, i) => html`${i === 7 ? html`<div class="nav-sep"></div>` : ''}<a href=${'#/' + r.id} class=${r.id === rota.id ? 'ativo' : ''} aria-current=${r.id === rota.id ? 'page' : undefined}><${Icone} n=${r.icone} />${r.nome}</a>`)}</nav>
-      <div class="usuario-chip"><${Avatar} nome=${nome} cor=${cor} /><div style="flex:1;min-width:0"><div class="nome">${nome}</div>
+      <div class="usuario-chip"><${BotaoAvatar} /><div style="flex:1;min-width:0"><div class="nome">${nome}</div>
         <div class=${'selo-sinc ' + sinc[0]}><i></i>${sinc[1]}</div></div>
         <button class="btn fantasma ico" onClick=${alternarTema} title=${s.tema === 'escuro' ? 'Modo claro' : 'Modo escuro'} aria-label="Alternar modo claro/escuro"><${Icone} n=${s.tema === 'escuro' ? 'sun' : 'moon'} /></button>
         <button class="btn fantasma ico" onClick=${sair} title="Sair" aria-label="Sair"><${Icone} n="log-out" /></button></div>
     </aside>
     <header class="barra-movel"><${MarcaCompacta} /><span style="flex:1"></span><span class=${'selo-sinc ' + sinc[0]} title=${sinc[1]}><i></i></span>
-      <button class="btn fantasma ico" onClick=${alternarTema} aria-label="Alternar modo claro/escuro"><${Icone} n=${s.tema === 'escuro' ? 'sun' : 'moon'} /></button><${Avatar} nome=${nome} cor=${cor} /></header>
+      <button class="btn fantasma ico" onClick=${alternarTema} aria-label="Alternar modo claro/escuro"><${Icone} n=${s.tema === 'escuro' ? 'sun' : 'moon'} /></button><${BotaoAvatar} /></header>
     <main class="principal" id="conteudo"><${R.C} arg=${rota.arg} /></main>
     <nav class="nav-movel" aria-label="Navegação">
       <a href="#/painel" class=${rota.id === 'painel' ? 'ativo' : ''}><${Icone} n="layout-dashboard" />Painel</a>
@@ -73,5 +77,5 @@ export function App() {
       <button class="btn sec" style="width:100%;margin-top:14px" onClick=${sair}><${Icone} n="log-out" /> Sair (${nome})</button>
     </${Modal}>`}
   </div>
-  <${FormLancamento} /><${PagarFaturaGlobal} /><${Dialogos} /><${Toasts} />`;
+  ${foto && html`<${FotoPerfil} onClose=${() => setFoto(false)} />`}<${FormLancamento} /><${PagarFaturaGlobal} /><${Dialogos} /><${Toasts} />`;
 }
