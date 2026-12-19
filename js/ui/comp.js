@@ -46,7 +46,7 @@ export const LOGOS = [
   { id: 'adobe', nome: 'Adobe', cor: '#ED1C24', chaves: ['adobe'] },
   { id: 'foxit', nome: 'Foxit', cor: '#FF5F00', chaves: ['foxit'] },
   { id: 'kalunga', nome: 'Kalunga', cor: '#000000', chaves: ['kalunga'] },
-  { id: 'livraria-leitura', nome: 'Livraria Leitura', cor: '#1E2A5A', chaves: ['livraria leitura', 'leitura'] },
+  { id: 'livraria-leitura', nome: 'Livraria Leitura', cor: '#0066AE', chaves: ['livraria leitura', 'leitura'] },
 ].map((l) => ({ ...l, grupo: 'marca' })));
 export const chaveLogo = (l) => (l.grupo === 'marca' ? 'marca:' : 'banco:') + l.id;
 export const ehLogo = (n) => typeof n === 'string' && /^(banco|marca):/.test(n);
