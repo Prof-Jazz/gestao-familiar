@@ -107,7 +107,7 @@ export function Lancamentos({ arg }) {
 
   <div class="card">
     <div class="resumo-abas">
-      ${[['todos', 'Tudo', `${realizados.length} lançamentos`, 'zero', 'list'], ['receitas', 'Receitas', brl(tot.rec), 'pos', 'trending-up'], ['despesas', 'Despesas', brl(tot.desp), 'neg', 'trending-down'],
+      ${[['todos', 'Tudo', String(realizados.length), 'zero', 'list', 'lançamentos'], ['receitas', 'Receitas', brl(tot.rec), 'pos', 'trending-up', 'recebidas'], ['despesas', 'Despesas', brl(tot.desp), 'neg', 'trending-down', 'pagas'],
         ['apagar', 'A pagar', brl(soma(aPagar) + faturasAbertas.reduce((t, x) => t + x.devido, 0)), 'atn', 'calendar-clock', `${aPagar.length + faturasAbertas.length} contas`],
         ...(aReceber.length ? [['areceber', 'A receber', brl(soma(aReceber)), 'pri', 'hand-coins', `${aReceber.length} receitas`]] : [])]
         .map(([v, rot, val, cor, ic, extra]) => html`<button type="button" class=${'ra-card ' + cor + (visao === v ? ' sel' : '')} aria-pressed=${visao === v} onClick=${() => setVisao(v)}>
