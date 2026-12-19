@@ -692,7 +692,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .leg-item { display: grid; grid-template-columns: 12px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; row-gap: 2px; align-items: center;
   padding: 8px 10px; border-radius: 10px; background: var(--zero-suave); min-width: 0; }
 .leg-item i { width: 12px; height: 12px; border-radius: 50%; grid-row: 1 / span 2; align-self: center; }
-.leg-item .leg-nome { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leg-item .leg-nome { font-size: 12px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .leg-item .leg-val { grid-column: 2; display: flex; gap: 6px; align-items: baseline; min-width: 0; }
 .leg-item .leg-val b { font-size: 13px; white-space: nowrap; }
 .leg-item .leg-val small { font-size: 11px; color: var(--txt3); font-weight: 600; }
