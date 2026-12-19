@@ -697,3 +697,22 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .leg-item .leg-val b { font-size: 13px; white-space: nowrap; }
 .leg-item .leg-val small { font-size: 11px; color: var(--txt3); font-weight: 600; }
 @media (max-width: 760px) { .leg-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Cards do topo das Análises: clicáveis */
+.kpi-dash { position: relative; }
+.kpi-dash.clicavel { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.kpi-dash.clicavel:hover { transform: translateY(-2px); box-shadow: var(--sombra-forte); border-color: var(--pri, #5B4FE9); }
+.kpi-dash.clicavel:focus-visible { outline: 2px solid #5B4FE9; outline-offset: 2px; }
+.kpi-dash .kpi-mais { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; display: grid; place-items: center; color: var(--txt3); opacity: .6; transition: opacity .15s, transform .15s; }
+.kpi-dash .kpi-mais svg { width: 16px; height: 16px; }
+.kpi-dash.clicavel:hover .kpi-mais { opacity: 1; transform: translateX(2px); }
+
+/* Janela da saúde financeira */
+.saude-ind { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.saude-it { border: 1px solid var(--borda, rgba(148,163,184,.25)); border-left: 4px solid var(--c); border-radius: 12px; padding: 10px 12px; }
+.saude-cab { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 13px; }
+.saude-nv { font-size: 11px; font-weight: 700; color: var(--c); text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+.saude-val { font-size: 20px; font-weight: 800; margin: 4px 0 2px; color: var(--c); }
+.saude-exp { font-size: 12px; color: var(--txt3); line-height: 1.35; }
+.saude-h { margin: 16px 0 6px; font-size: 14px; } .saude-h.pos { color: var(--pos); } .saude-h.atn { color: var(--atn); }
+.saude-lista { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }

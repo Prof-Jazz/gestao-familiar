@@ -52,6 +52,8 @@ export function Analises() {
   const [dimRank, setDimRank] = useState('categoria');
   const [fatia, setFatia] = useState(null);
   const [verFiltros, setVerFiltros] = useState(false);
+  const [verSaude, setVerSaude] = useState(false);
+  const irLanc = (visao) => { location.hash = '#/lancamentos/visao=' + visao + '&ini=' + P.ini + '&fim=' + P.fim; };
   const set = (p) => setF((x) => { const n = { ...x, ...p }; for (const k in n) if (!n[k]) delete n[k]; return n; });
   const P = periodoDe(preset, mes, livre);
   const mudarPreset = (v) => { setPreset(v); setGran(['mes', 'atual', 'anterior', 'livre'].includes(v) ? 'dia' : 'mes'); };
@@ -148,17 +150,18 @@ export function Analises() {
     </div>`}
 
   <div class="kpis-dash" style="margin-bottom:16px">
-    <${KpiDash} rot="Receitas" icone="arrow-down-left" cor="#22C55E" destaqueCor="var(--pos)" valor=${brl(r.tot.receitas)} rodape=${html`<${Var} v=${vRec} />`} />
-    <${KpiDash} rot="Gastos" icone="arrow-up-right" cor="#F43F5E" destaqueCor="var(--neg)" valor=${brl(r.tot.despesas)} rodape=${html`<${Var} v=${vDesp} inverso />`} />
-    <${KpiDash} rot=${r.tot.resultado >= 0 ? 'Sobrou' : 'Faltou'} anel=${r.tot.receitas ? Math.max(0, (r.tot.resultado / r.tot.receitas) * 100) : 0} cor=${r.tot.resultado >= 0 ? '#22C55E' : '#F43F5E'}
+    <${KpiDash} onClick=${() => irLanc('receitas')} dica="Ver as receitas do período" rot="Receitas" icone="arrow-down-left" cor="#22C55E" destaqueCor="var(--pos)" valor=${brl(r.tot.receitas)} rodape=${html`<${Var} v=${vRec} />`} />
+    <${KpiDash} onClick=${() => irLanc('despesas')} dica="Ver os gastos do período" rot="Gastos" icone="arrow-up-right" cor="#F43F5E" destaqueCor="var(--neg)" valor=${brl(r.tot.despesas)} rodape=${html`<${Var} v=${vDesp} inverso />`} />
+    <${KpiDash} onClick=${() => irLanc('todos')} dica="Ver receitas e gastos do período" rot=${r.tot.resultado >= 0 ? 'Sobrou' : 'Faltou'} anel=${r.tot.receitas ? Math.max(0, (r.tot.resultado / r.tot.receitas) * 100) : 0} cor=${r.tot.resultado >= 0 ? '#22C55E' : '#F43F5E'}
       destaqueCor=${r.tot.resultado >= 0 ? 'var(--pos)' : 'var(--neg)'} valor=${brl(Math.abs(r.tot.resultado))} rodape="da renda ficou guardada" />
-    <${KpiDash} rot="Renda já gasta" anel=${r.tot.receitas ? (r.tot.despesas / r.tot.receitas) * 100 : 0} cor=${r.tot.despesas > r.tot.receitas ? '#F43F5E' : '#3B82F6'}
+    <${KpiDash} onClick=${() => irLanc('despesas')} dica="Ver os gastos do período" rot="Renda já gasta" anel=${r.tot.receitas ? (r.tot.despesas / r.tot.receitas) * 100 : 0} cor=${r.tot.despesas > r.tot.receitas ? '#F43F5E' : '#3B82F6'}
       valor=${r.tot.receitas ? (Math.round((r.tot.despesas / r.tot.receitas) * 100) + '%') : '—'} rodape="dos gastos sobre as receitas" />
-    <${KpiDash} rot="Limite dos cartões" anel=${r.saude.limTot ? (r.saude.usado / r.saude.limTot) * 100 : 0} cor=${r.saude.usado > r.saude.limTot ? '#F43F5E' : r.saude.usado > r.saude.limTot * 0.6 ? '#F59E0B' : '#06B6D4'}
+    <${KpiDash} onClick=${() => { location.hash = '#/contas/cartoes'; }} dica="Ver as faturas dos cartões" rot="Limite dos cartões" anel=${r.saude.limTot ? (r.saude.usado / r.saude.limTot) * 100 : 0} cor=${r.saude.usado > r.saude.limTot ? '#F43F5E' : r.saude.usado > r.saude.limTot * 0.6 ? '#F59E0B' : '#06B6D4'}
       valor=${brl(r.saude.usado)} rodape=${'usado de ' + brl(r.saude.limTot)} />
-    <${KpiDash} rot="Saúde financeira" anel=${r.saude.nota ?? 0} anelTexto=${r.saude.nota ?? '—'} cor=${r.saude.nota >= 80 ? '#22C55E' : r.saude.nota >= 60 ? '#3B82F6' : r.saude.nota >= 40 ? '#F59E0B' : '#F43F5E'}
-      valor=${r.saude.notaRot} rodape="nota de 0 a 100 · detalhes no PDF" />
+    <${KpiDash} onClick=${() => setVerSaude(true)} dica="Ver o que compõe a nota" rot="Saúde financeira" anel=${r.saude.nota ?? 0} anelTexto=${r.saude.nota ?? '—'} cor=${r.saude.nota >= 80 ? '#22C55E' : r.saude.nota >= 60 ? '#3B82F6' : r.saude.nota >= 40 ? '#F59E0B' : '#F43F5E'}
+      valor=${r.saude.notaRot} rodape="nota de 0 a 100 · toque para ver" />
   </div>
+  ${verSaude && html`<${SaudeDetalhe} saude=${r.saude} onClose=${() => setVerSaude(false)} />`}
 
   ${r.itens.length === 0 ? html`<div class="card"><${Vazio} icone="chart-line" titulo="Sem dados para estes filtros" texto="Não há lançamentos pagos no período escolhido. Ajuste o período ou os filtros." /></div>` : html`
   <div class="dash-corpo">
@@ -386,4 +389,18 @@ function MenuCategoria({ lista, valor, onChange }) {
         <${CatIcone} p cor=${c.cor} icone=${c.icone} /><span>${c.nome}</span>${valor === c.id && html`<${Icone} n="check" />`}</button>`)}
     </div>`}
   </div>`;
+}
+
+const COR_NIVEL = { otimo: '#22C55E', bom: '#3B82F6', atencao: '#F59E0B', critico: '#F43F5E', neutro: '#94A3B8' };
+function SaudeDetalhe({ saude, onClose }) {
+  return html`<${Modal} titulo=${'Saúde financeira · ' + (saude.nota ?? '—') + ' de 100'} icone="heart-pulse" onClose=${onClose}>
+    <p style="margin:0 0 12px;color:var(--txt2)">${saude.notaRot}. A nota é a média dos cinco indicadores abaixo.</p>
+    <div class="saude-ind">${saude.indicadores.map((i) => html`<div class="saude-it" style=${`--c:${COR_NIVEL[i.n] || '#94A3B8'}`}>
+      <div class="saude-cab"><b>${i.titulo}</b><span class="saude-nv">${i.rot || ''}</span></div>
+      <div class="saude-val num">${i.moeda ? brl(i.valor) : i.valor}</div>
+      <div class="saude-exp">${i.explica}</div></div>`)}</div>
+    ${saude.pontos.fortes.length > 0 && html`<h4 class="saude-h pos">Pontos fortes</h4><ul class="saude-lista">${saude.pontos.fortes.map((t) => html`<li>${t}</li>`)}</ul>`}
+    ${saude.pontos.atencao.length > 0 && html`<h4 class="saude-h atn">Pontos de atenção</h4><ul class="saude-lista">${saude.pontos.atencao.map((t) => html`<li>${t}</li>`)}</ul>`}
+    ${saude.pontos.sugestoes.length > 0 && html`<h4 class="saude-h">O que melhora a nota</h4><ul class="saude-lista">${saude.pontos.sugestoes.map((t) => html`<li>${t}</li>`)}</ul>`}
+  </${Modal}>`;
 }

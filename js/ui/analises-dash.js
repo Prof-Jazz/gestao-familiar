@@ -28,8 +28,9 @@ export function Var({ v, inverso, sufixo = 'vs. período anterior' }) {
 }
 
 /** Cartão de indicador com anel (ou só valor). */
-export function KpiDash({ rot, valor, cor = 'var(--pri)', anel, anelTexto, rodape, icone, destaqueCor }) {
-  return html`<div class="card kpi-dash">
+export function KpiDash({ rot, valor, cor = 'var(--pri)', anel, anelTexto, rodape, icone, destaqueCor, onClick, dica }) {
+  const k = onClick ? { role: 'button', tabIndex: 0, onClick, onKeyDown: (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onClick()), title: dica || 'Ver detalhes' } : {};
+  return html`<div class=${'card kpi-dash' + (onClick ? ' clicavel' : '')} ...${k}>${onClick ? html`<span class="kpi-mais" aria-hidden="true"><${Icone} n="chevron-right" /></span>` : ''}
     ${anel !== undefined ? html`<${Anel} v=${anel} cor=${cor} texto=${anelTexto} />` : html`<span class="kpi-dash-ic" style=${`background:color-mix(in srgb, ${cor} 16%, transparent);color:${cor}`}><${Icone} n=${icone || 'coins'} /></span>`}
     <div class="kpi-dash-meio"><div class="kpi-dash-rot">${rot}</div><div class="kpi-dash-val num" style=${destaqueCor ? `color:${destaqueCor}` : ''}>${valor}</div><div class="kpi-dash-rod">${rodape}</div></div>
   </div>`;

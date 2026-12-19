@@ -13,18 +13,18 @@ const rotDia = (iso) => `${DIAS[new Date(iso + 'T12:00:00Z').getUTCDay()]}, ${+i
 /** Filtros iniciais podem vir pela rota: #/lancamentos/categoria_id=xxx&base=consumo */
 function filtrosDaRota(arg) {
   const p = new URLSearchParams(arg || '');
-  return Object.fromEntries([...p.entries()].filter(([k]) => k !== 'ini' && k !== 'fim'));
+  return Object.fromEntries([...p.entries()].filter(([k]) => k !== 'ini' && k !== 'fim' && k !== 'visao'));
 }
 
 export function Lancamentos({ arg }) {
   const { D, mes } = useStore();
   const [aba, setAba] = useState('lista');
-  const [visao, setVisao] = useState('todos'); // todos | receitas | despesas | apagar | areceber
+  const [visao, setVisao] = useState(() => new URLSearchParams(arg || '').get('visao') || 'todos'); // todos | receitas | despesas | apagar | areceber
   const [f, setF] = useState(() => filtrosDaRota(arg));
   const [periodo, setPeriodo] = useState(() => { const p = new URLSearchParams(arg || ''); return p.get('ini') ? { ini: p.get('ini'), fim: p.get('fim') } : null; });
   const [ordem, setOrdem] = useState('data_desc');
   const [mostrarFiltros, setMostrarFiltros] = useState(Object.keys(filtrosDaRota(arg)).length > 0);
-  useEffect(() => { setF(filtrosDaRota(arg)); }, [arg]);
+  useEffect(() => { setF(filtrosDaRota(arg)); const v = new URLSearchParams(arg || '').get('visao'); if (v) setVisao(v); const p = new URLSearchParams(arg || ''); if (p.get('ini')) setPeriodo({ ini: p.get('ini'), fim: p.get('fim') }); }, [arg]);
   const set = (p) => setF((x) => { const n = { ...x, ...p }; for (const k in n) if (!n[k]) delete n[k]; return n; });
   const ini = periodo?.ini || primeiroDia(mes), fim = periodo?.fim || ultimoDia(mes);
 

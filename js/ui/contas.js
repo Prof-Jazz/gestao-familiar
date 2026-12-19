@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { html, Icone, CatIcone, Tom, Vazio, Modal, Campo, Sel, CampoValor, SeletorCor, SeletorIcone, Barra, opcoesContas, opcoesPessoas, sugerirLogoDe, chaveLogo, ehLogo } from './comp.js';
 import { useStore, salvar, apagar, toast, confirmar, abrirForm, inserir, store, abrirPagarFatura, fecharPagarFatura } from '../data/store.js';
 import * as C from '../lib/calc.js';
@@ -9,8 +9,9 @@ const TIPOS_CONTA = [['corrente', 'Conta corrente'], ['poupanca', 'Poupança'], 
 const NOME_TC = Object.fromEntries(TIPOS_CONTA);
 const ST_FAT = { aberta: ['pri', 'Aberta'], sem_movimento_aberta: ['zero', 'Aberta'], fechada: ['atn', 'Fechada — a pagar'], vencida: ['neg', '⚠ Vencida'], paga: ['pos', '✓ Paga'], sem_movimento: ['zero', 'Sem movimento'] };
 
-export function Contas() {
+export function Contas({ arg }) {
   const { D } = useStore();
+  useEffect(() => { if (arg === 'cartoes') setTimeout(() => document.getElementById('cartoes')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }, [arg]);
   const H = hoje();
   const [editConta, setEditConta] = useState(null);
   const [editCartao, setEditCartao] = useState(null);
@@ -41,7 +42,7 @@ export function Contas() {
       </div>`)}</div>`}
   </div>
 
-  <h3 style="margin:22px 0 12px;font-size:18px"><${Icone} n="credit-card" /> Cartões de crédito</h3>
+  <h3 id="cartoes" style="margin:22px 0 12px;font-size:18px;scroll-margin-top:80px"><${Icone} n="credit-card" /> Cartões de crédito</h3>
   ${D.cartoes.filter((c) => verArq || !c.arquivado).length === 0 ? html`<div class="card"><${Vazio} icone="credit-card" titulo="Nenhum cartão cadastrado" texto="Cadastre o cartão com limite, dia de fechamento e de vencimento — as compras e parcelas vão para a fatura certa automaticamente.">
       <button class="btn" onClick=${() => setEditCartao({})}><${Icone} n="plus" /> Cadastrar cartão</button></${Vazio}></div>`
     : D.cartoes.filter((c) => verArq || !c.arquivado).map((c) => html`<${Cartao} key=${c.id} c=${c} D=${D} H=${H} editar=${() => setEditCartao(c)} saldoAnterior=${() => setSaldoIni(c)} />`)}
