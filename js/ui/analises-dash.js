@@ -96,7 +96,7 @@ export function Empilhadas({ D, f, mesFim, chave }) {
       options: { interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false },
         tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${brl(Math.round(c.raw * 100))}`, footer: (its) => 'Total do mês: ' + brl(Math.round(its.reduce((s, i) => s + i.raw, 0) * 100)) } } },
         scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { callback: fmtEixo }, grid: { color: corTema('--grade') } } } } }} />
-      <div class="leg-grade">${series.map((x) => { const t = x.vals.reduce((a, v) => a + v, 0); return html`<div class="leg-item"><i style=${`background:${x.cor}`}></i><span class="leg-nome">${x.nome}</span><span class="leg-val"><b class="num">${brl(t)}</b><small>${pctTxt(totalGeral ? (t * 100) / totalGeral : 0, 0)}</small></span></div>`; })}</div>`}
+      <div class="leg-grade">${series.map((x) => { const t = x.vals.reduce((a, v) => a + v, 0); return html`<div class="leg-item" title=${x.nome}><span class="leg-top"><i style=${`background:${x.cor}`}></i><span class="leg-nome">${x.nome}</span></span><span class="leg-val"><b class="num">${brl(t)}</b><small>${pctTxt(totalGeral ? (t * 100) / totalGeral : 0, 0)}</small></span></div>`; })}</div>`}
     <div class="card-rod">Cada barra é o total gasto no mês; as cores mostram quanto cada categoria pesou. Valores da legenda = soma do período.</div>
   </div>`;
 }

@@ -688,14 +688,14 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 
 /* Legenda própria dos gráficos: grade alinhada, itens do mesmo tamanho */
-.leg-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.leg-item { display: grid; grid-template-columns: 12px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; row-gap: 2px; align-items: center;
-  padding: 8px 10px; border-radius: 10px; background: var(--zero-suave); min-width: 0; }
-.leg-item i { width: 12px; height: 12px; border-radius: 50%; grid-row: 1 / span 2; align-self: center; }
-.leg-item .leg-nome { font-size: 12px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-.leg-item .leg-val { grid-column: 2; display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.leg-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 8px; margin-top: 12px; }
+.leg-item { display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 9px 11px; border-radius: 10px; background: var(--zero-suave); min-width: 0; }
+.leg-item .leg-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.leg-item i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.leg-item .leg-nome { font-size: 12px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.leg-item .leg-val { display: flex; flex-wrap: wrap; column-gap: 6px; align-items: baseline; padding-left: 17px; }
 .leg-item .leg-val b { font-size: 13px; white-space: nowrap; }
-.leg-item .leg-val small { font-size: 11px; color: var(--txt3); font-weight: 600; }
+.leg-item .leg-val small { font-size: 11px; color: var(--txt3); font-weight: 600; white-space: nowrap; }
 @media (max-width: 760px) { .leg-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Cards do topo das Análises: clicáveis */

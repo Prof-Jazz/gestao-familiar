@@ -393,7 +393,7 @@ function MenuCategoria({ lista, valor, onChange }) {
 
 const COR_NIVEL = { otimo: '#22C55E', bom: '#3B82F6', atencao: '#F59E0B', critico: '#F43F5E', neutro: '#94A3B8' };
 function SaudeDetalhe({ saude, onClose }) {
-  return html`<${Modal} titulo=${'Saúde financeira · ' + (saude.nota ?? '—') + ' de 100'} icone="heart-pulse" onClose=${onClose}>
+  return html`<${Modal} titulo=${'Saúde financeira · ' + (saude.nota ?? '—') + ' de 100'} onClose=${onClose}>
     <p style="margin:0 0 12px;color:var(--txt2)">${saude.notaRot}. A nota é a média dos cinco indicadores abaixo.</p>
     <div class="saude-ind">${saude.indicadores.map((i) => html`<div class="saude-it" style=${`--c:${COR_NIVEL[i.n] || '#94A3B8'}`}>
       <div class="saude-cab"><b>${i.titulo}</b><span class="saude-nv">${i.rot || ''}</span></div>
