@@ -1,4 +1,4 @@
-import { html, Icone, CatIcone, Autoria } from './comp.js';
+import { html, Icone, CatIcone, Autoria, sugerirLogoDe, chaveLogo } from './comp.js';
 import { abrirForm, marcarPago, toast, nomeUsuario } from '../data/store.js';
 import { brl, dataBR, hoje } from '../lib/fmt.js';
 import { dataPrevista } from '../lib/calc.js';
@@ -18,6 +18,9 @@ export function ItemLanc({ l, D, compacto, semData }) {
   const sinal = l.tipo === 'receita' || l.tipo === 'reembolso' ? 1 : l.tipo === 'transferencia' ? 0 : -1;
   const cor = sinal > 0 ? 'var(--pos)' : sinal < 0 ? 'var(--txt)' : '#0369A1';
   let corIc = cat?.cor, nIc = sub?.icone || cat?.icone;
+  // Logo da loja pelo nome do lançamento (ex.: Kalunga, Livraria Leitura, Netflix)
+  const logoLoja = l.tipo === 'despesa' && sugerirLogoDe('marca', l.descricao);
+  if (logoLoja) nIc = chaveLogo(logoLoja);
   if (l.tipo === 'transferencia') { corIc = '#0369A1'; nIc = 'arrow-left-right'; }
   else if (l.tipo === 'pagamento_fatura') { corIc = '#5B21B6'; nIc = 'credit-card'; }
   const origem = l.tipo === 'transferencia' ? html`<${ContaTag} c=${conta} /> → <${ContaTag} c=${destino} />`
