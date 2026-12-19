@@ -141,3 +141,79 @@ function DetProjecao({ D, mes, H, k }) {
         <div class="meio"><div class="t1">Fatura ${f.cartao.nome}</div><div class="t2">Vence ${dataBR(f.vencimento)} · ${f.status === 'aberta' ? 'aberta' : 'fechada'}</div></div>
         <div class="dir"><div class="num" style="font-weight:800">−${brl(f.devido)}</div></div></div>`)}</${Grupo}>`}`;
 }
+
+// ------------------------------------------------------------------ Análises: janelas dos cards do topo
+const TIT_AN = {
+  receitas: ['Receitas', 'arrow-down-left'], despesas: ['Gastos', 'arrow-up-right'],
+  resultado: ['Quanto sobrou', 'scale'], cartoes: ['Limite dos cartões', 'credit-card'],
+};
+/** Janela aberta pelos cards das Análises (mesmo período e filtros da tela). */
+export function DetalheAnalise({ qual, D, itens, ini, fim, H, onClose, trocar, extra }) {
+  const [titulo, ic] = TIT_AN[qual];
+  const per = `${dataBR(ini)} a ${dataBR(fim)}`;
+  const corpo = qual === 'cartoes' ? html`<${DetCartoes} D=${D} H=${H} />`
+    : qual === 'resultado' ? html`<${DetSobra} itens=${itens} trocar=${trocar} />`
+    : html`<${DetLista} D=${D} itens=${itens} tipo=${qual} />`;
+  return html`<${Modal} titulo=${qual === 'cartoes' ? titulo : `${titulo} · ${per}`} larg="larga" onClose=${onClose}
+    icone=${html`<span class="det-ic"><${Icone} n=${ic} /></span>`}>${corpo}${extra || ''}</${Modal}>`;
+}
+
+function DetLista({ D, itens, tipo }) {
+  const rec = tipo === 'receitas';
+  const fn = rec ? C.valorReceita : C.valorDespesa;
+  const meus = itensOrdenados(itens.filter((it) => fn(it) > 0));
+  const total = meus.reduce((s, it) => s + fn(it), 0);
+  const grupos = C.rankingValor(C.agrupar(D, meus, 'categoria', fn).grupos);
+  const [verTodos, setVerTodos] = useState(false);
+  const lista = verTodos ? meus : meus.slice(0, 12);
+  if (!meus.length) return html`<p class="det-expl">Nada no período.</p>`;
+  return html`
+    <div class="eq"><${Linha} rot=${rec ? 'Total recebido' : 'Total gasto'} sub=${meus.length + ' lançamento(s)'} v=${total} sinal=${rec ? '+' : '−'} forte /></div>
+    <h4 class="det-h">${rec ? 'Receitas mais recentes' : 'Gastos mais recentes'}</h4>
+    <div class="lista">${lista.map((it) => html`<${ItemLanc} key=${it.l.id} l=${it.l} D=${D} compacto />`)}</div>
+    ${meus.length > 12 && html`<button class="btn fantasma peq" style="margin-top:6px" onClick=${() => setVerTodos(!verTodos)}>${verTodos ? 'Mostrar menos' : `Ver todos (${meus.length})`}</button>`}
+    <h4 class="det-h">Por categoria</h4>
+    ${grupos.map((g) => html`<${Grupo} cor=${g.cor} icone=${g.icone} rot=${g.rotulo} v=${g.valor} qtd=${g.qtd} p=${g.pct}>
+      <div class="lista">${itensOrdenados(g.itens).map((it) => html`<${ItemLanc} key=${it.l.id} l=${it.l} D=${D} compacto />`)}</div></${Grupo}>`)}`;
+}
+
+function DetSobra({ itens, trocar }) {
+  const rec = itens.reduce((s, it) => s + C.valorReceita(it), 0);
+  const desp = itens.reduce((s, it) => s + C.valorDespesa(it), 0);
+  const res = rec - desp;
+  return html`
+    <p class="det-expl">É o que entrou menos o que saiu no período. Toque numa linha para ver os lançamentos.</p>
+    <div class="eq">
+      <${Linha} rot="Receitas" v=${rec} sinal="+" onClick=${() => trocar('receitas')} />
+      <${Linha} rot="Gastos" v=${desp} sinal="−" onClick=${() => trocar('despesas')} />
+      <${Linha} rot=${res >= 0 ? 'Sobrou' : 'Faltou'} v=${html`<${Tom} v=${res} />`} forte />
+    </div>
+    <p class="det-expl">${rec ? `De cada R$ 100 que entraram, ${res >= 0 ? `sobraram R$ ${Math.round((res / rec) * 100)}` : `faltaram R$ ${Math.round((-res / rec) * 100)}`}. Referência: guardar pelo menos 10% a 20%.` : ''}</p>`;
+}
+
+function DetCartoes({ D, H }) {
+  const cartoes = D.cartoes.filter((c) => !c.arquivado);
+  const [sel, setSel] = useState(cartoes[0]?.id);
+  const [fsel, setF] = useState(null);
+  const c = cartoes.find((x) => x.id === sel) || cartoes[0];
+  if (!c) return html`<p class="det-expl">Nenhum cartão cadastrado.</p>`;
+  const lim = C.limiteCartao(D, c, H);
+  const faturas = C.faturasDoCartao(D, c, H);
+  const atual = C.faturaAtual(c, H);
+  const fid = fsel || (faturas.find((f) => f.status === 'vencida' || f.status === 'fechada')?.fatura) || (faturas.find((f) => f.fatura >= atual && f.aberto > 0)?.fatura) || atual;
+  const f = faturas.find((x) => x.fatura === fid) || faturas[0];
+  return html`
+    ${cartoes.length > 1 && html`<div class="det-abas">${cartoes.map((x) => html`<button class=${x.id === c.id ? 'on' : ''} onClick=${() => { setSel(x.id); setF(null); }}>${x.nome}</button>`)}</div>`}
+    <div class="eq">
+      <${Linha} rot="Limite" v=${lim.limite} />
+      <${Linha} rot="Comprometido" sub="faturas em aberto e parcelas futuras" v=${lim.comprometido} sinal="−" />
+      <${Linha} rot="Disponível" v=${html`<${Tom} v=${lim.disponivel} sinal=${false} />`} forte />
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 8px">
+      <select class="inp" style="max-width:240px" value=${fid} onChange=${(e) => setF(e.target.value)} aria-label="Escolher fatura">
+        ${faturas.map((x) => html`<option value=${x.fatura}>Fatura ${nomeMes(x.fatura.slice(0, 7))}${x.fatura === atual ? ' (atual)' : ''}</option>`)}</select>
+      ${f && f.aberto > 0 && html`<button class="btn verde peq" onClick=${() => abrirPagarFatura({ cartaoId: c.id, fatura: f.fatura })}><${Icone} n="check" /> Pagar fatura</button>`}
+    </div>
+    ${f && html`<p class="det-expl">Fecha ${dataBR(f.fechamento)} · vence ${dataBR(f.vencimento)} · compras ${brl(f.compras)} · pago ${brl(f.pagamentos)} · <b>em aberto ${brl(Math.max(0, f.aberto))}</b></p>
+      ${f.itens.length ? html`<div class="lista">${f.itens.slice().sort((a, b) => b.data_ocorrencia.localeCompare(a.data_ocorrencia)).map((l) => html`<${ItemLanc} key=${l.id} l=${l} D=${D} compacto />`)}</div>` : html`<p class="det-expl">Nenhuma compra nesta fatura.</p>`}`}`;
+}

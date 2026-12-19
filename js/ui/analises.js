@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { html, Icone, CatIcone, Tom, Base, Vazio, Sel, Campo, Grafico, Modal, opcoesContas, opcoesPessoas, opcoesCategorias } from './comp.js';
 import { useStore, toast } from '../data/store.js';
 import { RelatorioAnalise } from './relatorio-analise.js';
+import { DetalheAnalise } from './painel-detalhe.js';
 import { corTema } from '../lib/tema.js';
 import { saudeFinanceira } from '../lib/saude.js';
 import { KpiDash, Var, BarrasMeta, RoscaDestaque, Empilhadas, TabelaComparativa, Alertas, montarAlertas, FaixaResumo, ArvoreCategorias } from './analises-dash.js';
@@ -53,7 +54,7 @@ export function Analises() {
   const [fatia, setFatia] = useState(null);
   const [verFiltros, setVerFiltros] = useState(false);
   const [verSaude, setVerSaude] = useState(false);
-  const irLanc = (visao) => { location.hash = '#/lancamentos/visao=' + visao + '&ini=' + P.ini + '&fim=' + P.fim; };
+  const [det, setDet] = useState(null);
   const set = (p) => setF((x) => { const n = { ...x, ...p }; for (const k in n) if (!n[k]) delete n[k]; return n; });
   const P = periodoDe(preset, mes, livre);
   const mudarPreset = (v) => { setPreset(v); setGran(['mes', 'atual', 'anterior', 'livre'].includes(v) ? 'dia' : 'mes'); };
@@ -150,17 +151,18 @@ export function Analises() {
     </div>`}
 
   <div class="kpis-dash" style="margin-bottom:16px">
-    <${KpiDash} onClick=${() => irLanc('receitas')} dica="Ver as receitas do período" rot="Receitas" icone="arrow-down-left" cor="#22C55E" destaqueCor="var(--pos)" valor=${brl(r.tot.receitas)} rodape=${html`<${Var} v=${vRec} />`} />
-    <${KpiDash} onClick=${() => irLanc('despesas')} dica="Ver os gastos do período" rot="Gastos" icone="arrow-up-right" cor="#F43F5E" destaqueCor="var(--neg)" valor=${brl(r.tot.despesas)} rodape=${html`<${Var} v=${vDesp} inverso />`} />
-    <${KpiDash} onClick=${() => irLanc('todos')} dica="Ver receitas e gastos do período" rot=${r.tot.resultado >= 0 ? 'Sobrou' : 'Faltou'} anel=${r.tot.receitas ? Math.max(0, (r.tot.resultado / r.tot.receitas) * 100) : 0} cor=${r.tot.resultado >= 0 ? '#22C55E' : '#F43F5E'}
+    <${KpiDash} onClick=${() => setDet('receitas')} dica="Ver as receitas do período" rot="Receitas" icone="arrow-down-left" cor="#22C55E" destaqueCor="var(--pos)" valor=${brl(r.tot.receitas)} rodape=${html`<${Var} v=${vRec} />`} />
+    <${KpiDash} onClick=${() => setDet('despesas')} dica="Ver os gastos do período" rot="Gastos" icone="arrow-up-right" cor="#F43F5E" destaqueCor="var(--neg)" valor=${brl(r.tot.despesas)} rodape=${html`<${Var} v=${vDesp} inverso />`} />
+    <${KpiDash} onClick=${() => setDet('resultado')} dica="Ver receitas e gastos do período" rot=${r.tot.resultado >= 0 ? 'Sobrou' : 'Faltou'} anel=${r.tot.receitas ? Math.max(0, (r.tot.resultado / r.tot.receitas) * 100) : 0} cor=${r.tot.resultado >= 0 ? '#22C55E' : '#F43F5E'}
       destaqueCor=${r.tot.resultado >= 0 ? 'var(--pos)' : 'var(--neg)'} valor=${brl(Math.abs(r.tot.resultado))} rodape="da renda ficou guardada" />
-    <${KpiDash} onClick=${() => irLanc('despesas')} dica="Ver os gastos do período" rot="Renda já gasta" anel=${r.tot.receitas ? (r.tot.despesas / r.tot.receitas) * 100 : 0} cor=${r.tot.despesas > r.tot.receitas ? '#F43F5E' : '#3B82F6'}
+    <${KpiDash} onClick=${() => setDet('resultado')} dica="Ver receitas e gastos" rot="Renda já gasta" anel=${r.tot.receitas ? (r.tot.despesas / r.tot.receitas) * 100 : 0} cor=${r.tot.despesas > r.tot.receitas ? '#F43F5E' : '#3B82F6'}
       valor=${r.tot.receitas ? (Math.round((r.tot.despesas / r.tot.receitas) * 100) + '%') : '—'} rodape="dos gastos sobre as receitas" />
-    <${KpiDash} onClick=${() => { location.hash = '#/contas/cartoes'; }} dica="Ver as faturas dos cartões" rot="Limite dos cartões" anel=${r.saude.limTot ? (r.saude.usado / r.saude.limTot) * 100 : 0} cor=${r.saude.usado > r.saude.limTot ? '#F43F5E' : r.saude.usado > r.saude.limTot * 0.6 ? '#F59E0B' : '#06B6D4'}
+    <${KpiDash} onClick=${() => setDet('cartoes')} dica="Ver as faturas dos cartões" rot="Limite dos cartões" anel=${r.saude.limTot ? (r.saude.usado / r.saude.limTot) * 100 : 0} cor=${r.saude.usado > r.saude.limTot ? '#F43F5E' : r.saude.usado > r.saude.limTot * 0.6 ? '#F59E0B' : '#06B6D4'}
       valor=${brl(r.saude.usado)} rodape=${'usado de ' + brl(r.saude.limTot)} />
     <${KpiDash} onClick=${() => setVerSaude(true)} dica="Ver o que compõe a nota" rot="Saúde financeira" anel=${r.saude.nota ?? 0} anelTexto=${r.saude.nota ?? '—'} cor=${r.saude.nota >= 80 ? '#22C55E' : r.saude.nota >= 60 ? '#3B82F6' : r.saude.nota >= 40 ? '#F59E0B' : '#F43F5E'}
       valor=${r.saude.notaRot} rodape="nota de 0 a 100 · toque para ver" />
   </div>
+  ${det && html`<${DetalheAnalise} qual=${det} D=${D} itens=${r.itens} ini=${P.ini} fim=${P.fim} H=${hoje()} onClose=${() => setDet(null)} trocar=${setDet} />`}
   ${verSaude && html`<${SaudeDetalhe} saude=${r.saude} onClose=${() => setVerSaude(false)} />`}
 
   ${r.itens.length === 0 ? html`<div class="card"><${Vazio} icone="chart-line" titulo="Sem dados para estes filtros" texto="Não há lançamentos pagos no período escolhido. Ajuste o período ou os filtros." /></div>` : html`
