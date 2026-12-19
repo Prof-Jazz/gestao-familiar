@@ -663,3 +663,26 @@ html[data-tema="escuro"] .faixa-demo { filter: brightness(.85); }
 /* nada pode empurrar a página para o lado no celular */
 html, body { max-width: 100%; overflow-x: hidden; }
 .principal { min-width: 0; max-width: 100%; }
+
+/* Resumo da tela Lançamentos: cartões alinhados em grade, todos do mesmo tamanho */
+.resumo-abas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.ra-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-height: 78px; padding: 12px 14px; border-radius: 14px;
+  border: 2px solid transparent; font: inherit; text-align: left; cursor: pointer; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+.ra-card .ra-rot { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; opacity: .9; }
+.ra-card .ra-rot .ic { width: 15px; height: 15px; }
+.ra-card .ra-val { font-size: 18px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ra-card .ra-extra { font-size: 12px; font-weight: 600; opacity: .8; }
+.ra-card.pos { background: var(--pos-suave); color: var(--pos); } .ra-card.neg { background: var(--neg-suave); color: var(--neg); }
+.ra-card.zero { background: var(--zero-suave); color: var(--zero); } .ra-card.atn { background: var(--atn-suave); color: var(--atn); }
+.ra-card.pri { background: var(--pri-suave); color: var(--pri-esc); }
+.ra-card.sel { border-color: currentColor; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.resumo-rodape { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.ra-saldo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.ra-export { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 760px) {
+  .resumo-abas { grid-template-columns: 1fr 1fr; }
+  .ra-card .ra-val { font-size: 16px; }
+  .resumo-rodape { flex-direction: column; align-items: stretch; }
+  .ra-export { width: 100%; }
+  .ra-export .btn { justify-content: center; }
+}

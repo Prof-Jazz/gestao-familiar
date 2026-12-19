@@ -106,14 +106,19 @@ export function Lancamentos({ arg }) {
   </div>
 
   <div class="card">
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
-      ${[['todos', `Tudo · ${realizados.length}`, 'zero'], ['receitas', `Receitas ${brl(tot.rec)}`, 'pos'], ['despesas', `Despesas ${brl(tot.desp)}`, 'neg'],
-        ['apagar', `A pagar ${brl(soma(aPagar) + faturasAbertas.reduce((t, x) => t + x.devido, 0))} · ${aPagar.length + faturasAbertas.length}`, 'atn'], ...(aReceber.length ? [['areceber', `A receber ${brl(soma(aReceber))} · ${aReceber.length}`, 'pri']] : [])]
-        .map(([v, t, cor]) => html`<button type="button" class=${'pilula aba-pil ' + cor + (visao === v ? ' sel' : '')} aria-pressed=${visao === v} onClick=${() => setVisao(v)}>${t}</button>`)}
-      ${(visao === 'todos' || visao === 'receitas' || visao === 'despesas') && html`<span style="font-size:13px">Saldo: <${Tom} v=${tot.rec - tot.desp} /></span>`}
-      <span style="flex:1"></span>
-      <button class="btn sec peq" onClick=${() => exportarCSV(D, visivel) || toast('Nada para exportar.', 'erro')}><${Icone} n="download" /> CSV</button>
-      <button class="btn sec peq" onClick=${() => exportarXLSX(D, visivel) || toast('Nada para exportar.', 'erro')}><${Icone} n="file-spreadsheet" /> Excel</button>
+    <div class="resumo-abas">
+      ${[['todos', 'Tudo', `${realizados.length} lançamentos`, 'zero', 'list'], ['receitas', 'Receitas', brl(tot.rec), 'pos', 'trending-up'], ['despesas', 'Despesas', brl(tot.desp), 'neg', 'trending-down'],
+        ['apagar', 'A pagar', brl(soma(aPagar) + faturasAbertas.reduce((t, x) => t + x.devido, 0)), 'atn', 'calendar-clock', `${aPagar.length + faturasAbertas.length} contas`],
+        ...(aReceber.length ? [['areceber', 'A receber', brl(soma(aReceber)), 'pri', 'hand-coins', `${aReceber.length} receitas`]] : [])]
+        .map(([v, rot, val, cor, ic, extra]) => html`<button type="button" class=${'ra-card ' + cor + (visao === v ? ' sel' : '')} aria-pressed=${visao === v} onClick=${() => setVisao(v)}>
+          <span class="ra-rot"><${Icone} n=${ic} /> ${rot}</span><b class="ra-val num">${val}</b>${extra ? html`<span class="ra-extra">${extra}</span>` : ''}</button>`)}
+    </div>
+    <div class="resumo-rodape">
+      ${(visao === 'todos' || visao === 'receitas' || visao === 'despesas') ? html`<span class="ra-saldo">Saldo do mês <${Tom} v=${tot.rec - tot.desp} /></span>` : html`<span></span>`}
+      <div class="ra-export">
+        <button class="btn sec peq" onClick=${() => exportarCSV(D, visivel) || toast('Nada para exportar.', 'erro')}><${Icone} n="download" /> CSV</button>
+        <button class="btn sec peq" onClick=${() => exportarXLSX(D, visivel) || toast('Nada para exportar.', 'erro')}><${Icone} n="file-spreadsheet" /> Excel</button>
+      </div>
     </div>
     <div style="font-size:12px;color:var(--txt3);margin-bottom:6px">${visao === 'apagar' ? 'Contas ainda não pagas até o fim do mês, inclusive as atrasadas. Toque numa conta para marcar como paga.'
       : visao === 'areceber' ? 'Receitas ainda não recebidas até o fim do mês.'
