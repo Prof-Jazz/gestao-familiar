@@ -73,23 +73,30 @@ export function RoscaDestaque({ titulo, icone, ag, chave, abrir, receita }) {
 
 /** Barras empilhadas: peso de cada categoria em cada mês. */
 export function Empilhadas({ D, f, mesFim, chave }) {
-  const meses = [-5, -4, -3, -2, -1, 0].map((k) => addMesYM(mesFim, k));
-  const porMes = meses.map((ym) => C.agrupar(D, C.itensBase(D, 'consumo', primeiroDia(ym), ultimoDia(ym), f, { soPagas: true }), 'categoria'));
+  const todos = [-5, -4, -3, -2, -1, 0].map((k) => addMesYM(mesFim, k));
+  const porMesTodos = todos.map((ym) => C.agrupar(D, C.itensBase(D, 'consumo', primeiroDia(ym), ultimoDia(ym), f, { soPagas: true }), 'categoria'));
+  // Corta os meses vazios do começo (antes de existir lançamento), deixando no mínimo 2 meses
+  let ini = porMesTodos.findIndex((m) => m.total > 0); if (ini < 0) ini = 0; ini = Math.min(ini, todos.length - 2);
+  const meses = todos.slice(ini), porMes = porMesTodos.slice(ini);
   const tot = new Map();
   for (const m of porMes) for (const g of m.grupos) tot.set(g.chave, (tot.get(g.chave) || 0) + g.valor);
   const top = [...tot.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k);
   const nome = (k) => D.mapa.categorias[k]?.nome || 'Sem categoria';
   const cor = (k) => D.mapa.categorias[k]?.cor || '#94A3B8';
-  const ds = top.map((k) => ({ label: nome(k), data: porMes.map((m) => (m.grupos.find((g) => g.chave === k)?.valor || 0) / 100), backgroundColor: cor(k), borderRadius: 4, maxBarThickness: 38, stack: 's' }));
-  ds.push({ label: 'Outras', data: porMes.map((m) => m.grupos.filter((g) => !top.includes(g.chave)).reduce((s, g) => s + g.valor, 0) / 100), backgroundColor: '#94A3B8', borderRadius: 4, maxBarThickness: 38, stack: 's' });
+  const series = top.map((k) => ({ nome: nome(k), cor: cor(k), vals: porMes.map((m) => m.grupos.find((g) => g.chave === k)?.valor || 0) }));
+  const resto = porMes.map((m) => m.grupos.filter((g) => !top.includes(g.chave)).reduce((s, g) => s + g.valor, 0));
+  if (resto.some((v) => v > 0)) series.push({ nome: 'Demais categorias', cor: '#B08968', vals: resto });
+  const ds = series.map((x) => ({ label: x.nome, data: x.vals.map((v) => v / 100), backgroundColor: x.cor, borderRadius: 4, maxBarThickness: 38, stack: 's' }));
+  const totalGeral = series.reduce((s, x) => s + x.vals.reduce((a, v) => a + v, 0), 0);
   const vazio = porMes.every((m) => !m.total);
   return html`<div class="card"><h3><${Icone} n="chart-column" /> Peso das categorias por mês</h3>
     ${vazio ? html`<div class="vazio-p">Sem gastos nos últimos meses.</div>` : html`<${Grafico} chave=${'emp' + chave} altura=${250} rotulo="Gastos empilhados por categoria e mês" cfg=${{ type: 'bar',
       data: { labels: meses.map(mesCurto), datasets: ds },
-      options: { interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
-        tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${brl(Math.round(c.raw * 100))}`, footer: (its) => 'Total: ' + brl(Math.round(its.reduce((s, i) => s + i.raw, 0) * 100)) } } },
-        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { callback: fmtEixo }, grid: { color: corTema('--grade') } } } } }} />`}
-    <div class="card-rod">Últimos 6 meses até ${nomeMesCap(mesFim)} · 5 maiores categorias + outras</div>
+      options: { interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${brl(Math.round(c.raw * 100))}`, footer: (its) => 'Total do mês: ' + brl(Math.round(its.reduce((s, i) => s + i.raw, 0) * 100)) } } },
+        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ticks: { callback: fmtEixo }, grid: { color: corTema('--grade') } } } } }} />
+      <div class="leg-grade">${series.map((x) => { const t = x.vals.reduce((a, v) => a + v, 0); return html`<div class="leg-item"><i style=${`background:${x.cor}`}></i><span class="leg-nome">${x.nome}</span><b class="num">${brl(t)}</b><small>${pctTxt(totalGeral ? t / totalGeral : 0, 0)}</small></div>`; })}</div>`}
+    <div class="card-rod">Cada barra é o total gasto no mês; as cores mostram quanto cada categoria pesou. Valores da legenda = soma do período.</div>
   </div>`;
 }
 
